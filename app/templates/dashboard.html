@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Source Change Monitor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <h1 class="text-2xl font-bold mb-4">LANSA & COBOL Source Changes</h1>
+  {% if not selected_date %}
+    <form action="/run-scan" method="post" class="mb-6">
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        🔄 Run Scan Now
+      </button>
+    </form>
+    {% if dates %}
+      <h2 class="text-xl font-semibold">Select a date to view changes:</h2>
+      <ul class="mt-4">
+        {% for d in dates %}
+          <li class="mb-2">
+            <a href="/changes/{{ d }}" class="text-blue-600 underline">{{ d }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No changes found yet. Add files and run a scan.</p>
+    {% endif %}
+  {% else %}
+    <a href="/" class="text-blue-500 underline">← Back</a>
+    <h2 class="text-xl font-semibold mt-4">Changes on {{ selected_date }}</h2>
+    <div class="mb-4">
+      <a href="/export/{{ selected_date }}" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+        📤 Export CSV for {{ selected_date }}
+      </a>
+    </div>
+    <div class="mt-4">
+      {% for path, timestamp, diff in changes %}
+        <div class="bg-white p-4 mb-4 rounded shadow">
+          <h3 class="font-mono text-sm text-gray-700">{{ path }} ({{ timestamp }})</h3>
+          <pre class="mt-2 bg-gray-100 p-2 overflow-x-auto text-sm">{{ diff }}</pre>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</body>
+</html>
